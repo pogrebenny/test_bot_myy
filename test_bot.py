@@ -15,7 +15,7 @@ from aiogram.types import FSInputFile
 load_dotenv()
 import sqlite3
 
-Token = os.getenv("Token")
+Token = os.getenv("BOT_TOKEN")
 dp = Dispatcher()
 router = Router()
 dp.include_router(router)
