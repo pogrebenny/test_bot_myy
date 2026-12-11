@@ -15,7 +15,7 @@ from aiogram.types import FSInputFile
 load_dotenv()
 import sqlite3
 
-Token = os.getenv("BOT_TOKEN")
+Token = os.getenv("Token")
 dp = Dispatcher()
 router = Router()
 dp.include_router(router)
@@ -168,9 +168,8 @@ def menu_keyboard():
 def game_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket"), 
-             InlineKeyboardButton(text="Слоты 🎰", callback_data="slots")],
-            [InlineKeyboardButton(text="Бомбы 💣 (скоро)", callback_data="bombs_soon")]
+            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket")],
+            [InlineKeyboardButton(text="Слоты 🎰(новое!)", callback_data="slots"),[InlineKeyboardButton(text="бомбы💣 (скоро)")]]
         ]
     )
 
@@ -241,7 +240,7 @@ async def callback_free_ball_menu(callback_query):
         "🎁 <b>Бонус от Рика!</b>\n\n"
         "Подпишись на наш канал (https://t.me/basket_channel_xdxd) и получи <b>1 бесплатный бросок</b> в подарок.\n"
         "Нажми кнопку ниже, чтобы проверить подписку и испытать удачу!",
-        reply_markup=sub_check_kb()
+        reply_markup=sub_check_kb(),parse_mode="HTML"
     )
 
 @router.callback_query(F.data == "sub_check")
@@ -462,7 +461,7 @@ async def start_com(message: Message, state: FSMContext):
 Тут ты можешь испытать удачу и выиграть подарки Telegram.
 Жми «Играть», если осмелишься!
 Пропиши /help ,что бы увидеть команды""",
-        reply_markup=menu_keyboard()
+        reply_markup=menu_keyboard(),reply_markup=osn_keyboard()
     )
 
 @router.message(Command("referal"))
@@ -627,4 +626,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-
+osn_keyboard
