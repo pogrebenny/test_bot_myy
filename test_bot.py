@@ -168,8 +168,9 @@ def menu_keyboard():
 def game_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket")],
-            [InlineKeyboardButton(text="Слоты 🎰(новое!)", callback_data="slots"),[InlineKeyboardButton(text="бомбы💣 (скоро)")]]
+            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket"), 
+             InlineKeyboardButton(text="Слоты 🎰", callback_data="slots")],
+            [InlineKeyboardButton(text="Бомбы 💣 (скоро)", callback_data="bombs_soon")]
         ]
     )
 
@@ -461,7 +462,7 @@ async def start_com(message: Message, state: FSMContext):
 Тут ты можешь испытать удачу и выиграть подарки Telegram.
 Жми «Играть», если осмелишься!
 Пропиши /help ,что бы увидеть команды""",
-        reply_markup=menu_keyboard(),reply_markup=osn_keyboard()
+        reply_markup=menu_keyboard()
     )
 
 @router.message(Command("referal"))
@@ -626,4 +627,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-osn_keyboard
+
