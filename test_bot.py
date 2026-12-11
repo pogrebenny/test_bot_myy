@@ -168,8 +168,9 @@ def menu_keyboard():
 def game_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket")],
-            [InlineKeyboardButton(text="Слоты 🎰(новое!)", callback_data="slots"),[InlineKeyboardButton(text="бомбы💣 (скоро)")]]
+            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket"), 
+             InlineKeyboardButton(text="Слоты 🎰", callback_data="slots")],
+            [InlineKeyboardButton(text="Бомбы 💣 (скоро)", callback_data="bombs_soon")]
         ]
     )
 
