@@ -1,6 +1,3 @@
-import os
-os.system("pip install --upgrade pip")
-os.system("pip install aiogram python-dotenv")
 import asyncio
 import aiogram
 from aiogram import Bot, Dispatcher, Router
@@ -14,10 +11,11 @@ from aiogram.types import LabeledPrice
 from info import Form
 from aiogram.filters import StateFilter
 import os
+from aiogram.types import FSInputFile
 load_dotenv()
 import sqlite3
 
-Token = os.getenv("BOT_TOKEN")
+Token = os.getenv("Token")
 dp = Dispatcher()
 router = Router()
 dp.include_router(router)
@@ -98,6 +96,14 @@ def invite_user(user_id):
     conn.close()
 
 # --- КЛАВИАТУРЫ ---
+@router.message(Command("testboms"))
+async def test_boms_def(message:Message):
+    await message.answer("Нажми кнопку:",test_bobs_kb)
+
+def test_bobs_kb():
+    return InlineKeyboardMarkup(
+        inline_keyboard=[InlineKeyboardButton(text="⬜", callback_data="test_callback_bombs")]
+    )
 def sub_check_kb():
     return InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="Проверить подписку", callback_data="sub_check")]]
@@ -126,7 +132,7 @@ def basket_pay_keyboard4():
 def osn_keyboard():
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="Запуск бота"), KeyboardButton(text="О боте")],
+            [KeyboardButton(text="В меню 🧪"), KeyboardButton(text="О боте")],
             [KeyboardButton(text="Выбрать игру"), KeyboardButton(text="Поддержать звёздами")],
             [KeyboardButton(text="Реферальная система")]
         ],
@@ -154,7 +160,7 @@ def price_keyboard():
 def menu_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Играть 🏀", callback_data="play"), InlineKeyboardButton(text="Бесплатный мяч 🎁", callback_data="free_ball_menu")],
+            [InlineKeyboardButton(text="Играть 🧪", callback_data="play"), InlineKeyboardButton(text="Бесплатный мяч 🎁", callback_data="free_ball_menu")],
             [InlineKeyboardButton(text="Поддержать донатом", callback_data="donate"), InlineKeyboardButton(text="О боте", callback_data="about_bot")]
         ]
     )
@@ -162,8 +168,8 @@ def menu_keyboard():
 def game_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket"), InlineKeyboardButton(text="Футбол ⚽(скоро)", callback_data="football")],
-            [InlineKeyboardButton(text="Слоты 🎰(новое!)", callback_data="slots")]
+            [InlineKeyboardButton(text="Баскетбол 🏀", callback_data="basket")],
+            [InlineKeyboardButton(text="Слоты 🎰(новое!)", callback_data="slots"),[InlineKeyboardButton(text="бомбы💣 (скоро)")]]
         ]
     )
 
@@ -220,17 +226,20 @@ async def pay_basket4(callback_query):
 @router.message(Command("free_ball"))
 async def free_ball_def(message: Message):
     await message.answer(
-        "Ты можешь получить 1 бесплатный бросок, подписавшись в наш новостной канал https://t.me/basket_channel_xdxd\n\n"
-        "Подпишись на нас и нажми кнопку «Проверить подписку», чтобы получить бесплатный бросок",
-        reply_markup=sub_check_kb()
+        "🎁 <b>Бонус от Рика!</b>\n\n"
+        "Подпишись на наш канал (https://t.me/basket_channel_xdxd) и получи <b>1 бесплатный бросок</b> в подарок.\n"
+        "Нажми кнопку ниже, чтобы проверить подписку и испытать удачу!",
+        reply_markup=sub_check_kb(),
+        parse_mode ="HTML"
     )
 
 @router.callback_query(F.data == "free_ball_menu")
 async def callback_free_ball_menu(callback_query):
     await callback_query.answer()
     await callback_query.message.answer(
-        "Ты можешь получить 1 бесплатный бросок, подписавшись в наш новостной канал https://t.me/basket_channel_xdxd\n\n"
-        "Подпишись на нас и нажми кнопку «Проверить подписку», чтобы получить бесплатный бросок",
+        "🎁 <b>Бонус от Рика!</b>\n\n"
+        "Подпишись на наш канал (https://t.me/basket_channel_xdxd) и получи <b>1 бесплатный бросок</b> в подарок.\n"
+        "Нажми кнопку ниже, чтобы проверить подписку и испытать удачу!",
         reply_markup=sub_check_kb()
     )
 
@@ -282,11 +291,9 @@ async def slots_menu(callback_query):
     await callback_query.message.answer(text, reply_markup=kb, parse_mode="Markdown")
 
 @router.message(Command("testslots"))
-async def test_slots(message: Message, state: FSMContext):
-    # очищаем состояние на всякий случай
-    await state.clear()
-    # крутим слоты ровно как после оплаты
-    await spin_slots_logic(message, state)
+async def test_slots(message:Message,state:State):
+    spin_slots_logic(message,state)
+    slots_username_handler(message,state)
 
 @router.callback_query(F.data == "slots_pay")
 async def slots_pay(callback_query):
@@ -313,8 +320,9 @@ async def spin_slots_logic(message: Message, state: FSMContext):
         await state.update_data(slots_combo=combo)
         await state.set_state(Form.slots_username)
         await message.answer(
-            f"🎉 **Поздравляем! Вы выбили {combo}!**\n\n"
-            "Введите ваш юзернейм (например, `@username`), чтобы получить приз:",
+            f"""🎉 **Поздравляем! Вы выбили {combo}!**
+            
+            Введите свой юзернейм чтобы я мог отправить подарок\n(Пример: @username)\nПримечание: если вы измените username или введете несуществующий, я не смогу отправить подарок,""",
             parse_mode="Markdown"
         )
         return
@@ -336,7 +344,7 @@ async def slots_username_handler(message: Message, state: FSMContext):
     data = await state.get_data()
     combo = data.get("slots_combo", "неизвестно")
 
-    await message.answer("✅ Отлично! Ваш выигрыш зафиксирован. Ожидайте подарок.")
+    await message.answer("")
 
     await message.bot.send_message(
         chat_id=ADMIN_ID,
@@ -413,9 +421,12 @@ async def callback_play(callback_query):
 async def basket_game(callback_query):
     await callback_query.answer()
     await callback_query.message.answer(
-        "Игра баскетбол 🏀\nПравила игры:\nВы покупаете количество бросков за звёзды, чем меньше мячей - тем больше шанс выиграть\n"
-        "Если все мячи попали - вы выигрываете 15 звезд",
-        reply_markup=price_keyboard()
+        "<b>🏀 Игра баскетбол</b>\n\n"
+        "Правила просты: покупаешь броски за звёзды. Чем меньше мячей — тем выше шанс, что все залетят в кольцо!\n"
+        "Если все мячи попали — забираешь <b>15 звёзд</b>! 🌟\n\n"
+        "Рискнешь?",
+        reply_markup=price_keyboard(),
+        parse_mode="HTML"
     )
 
 @router.callback_query(F.data == "donate")
@@ -445,11 +456,11 @@ async def start_com(message: Message, state: FSMContext):
     add_user(user_id, username, referrer_id)
     await state.clear()
     await message.answer(
-        "🏀 Добро пожаловать в Баскетбол бот!\n"
-        "Тут ты можешь испытать удачу и выиграть подарки Telegram.\n"
-        "Чем меньше мячей — тем выше шанс выиграть!\n"
-        "Жми «Играть» и проверь свою удачу 🍀\n"
-        "Пропиши /help чтобы увидеть команды",
+        """Wubba lubba dub dub!
+🧪 Добро пожаловать в казино Рика Санчеза. 
+Тут ты можешь испытать удачу и выиграть подарки Telegram.
+Жми «Играть», если осмелишься!
+Пропиши /help ,что бы увидеть команды""",
         reply_markup=menu_keyboard()
     )
 
@@ -498,15 +509,14 @@ async def about_com(message: Message, state: FSMContext):
 async def help_com(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
-        "Все команды в моем боте:\n"
-        "<b>/help</b> - Вызов списка команд\n"
-        "<b>/start</b> - Вызов меню\n"
-        "<b>/about</b> - О боте\n"
-        "<b>/donate</b> - Поддержать бота звёздами\n"
+        "🧪 <b>Меню команд Rick's Casino:</b>\n"
+        "<b>/start</b> - Главное меню\n"
+        "<b>/about</b> - О казино\n"
+        "<b>/donate</b> - Поддержать казино звёздами\n"
         "<b>/select</b> - Выбор игры\n"
         "<b>/free_ball</b> - Получить 1 бесплатный бросок за подписку\n"
         "<b>/referal</b> - Заработать звёзды с реферальной системой\n"
-        "<b>/slots</b> - Игра «Слоты» (8⭐ за прокрут)",
+        "<b>/slots</b> - Игра «Слоты»",
         parse_mode="HTML", reply_markup=osn_keyboard()
     )
 
@@ -602,11 +612,9 @@ async def info_user(message: Message, state: FSMContext):
 async def about_func(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
-        "🏀 Добро пожаловать в Баскетбол бот!\n\n"
-        "Кидай мячи, попадай в кольцо и забирай подарки 🎁\n\n"
-        "<b>🎯 Чем меньше мячей — тем выше шанс на победу!\n"
-        "🎁 Выиграл — получил подарок мишку.</b>\n\n"
-        "Жми <b>«Играть»</b> и покажи, на что способен!",
+        """🎰 Rick's Casino — это казино, которое Рик открыл в одной из параллельных вселенных. 
+Здесь ты можешь кидать мячи, крутить слоты и скоро взрывать бомбы! 
+🎁 Выигрывай звезды и подарки. Покажи, на что ты способен!""",
         parse_mode="HTML"
     )
 
@@ -618,3 +626,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+osn_keyboard
