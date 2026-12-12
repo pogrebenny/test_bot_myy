@@ -416,7 +416,10 @@ async def about_key(message: Message, state: FSMContext):
 @router.message(F.text == "Выбрать игру")
 async def select_key(message: Message, state: FSMContext):
     await state.clear()
-    await message.answer("🎮 Выбери игру:", reply_markup=game_keyboard())
+    photo = FSInputFile("IMG_20261212_145207.jpg")
+    await message.answer_photo(
+        photo=photo,
+        caption="Выбери игру🎮:",reply_markup=game_keyboard())
 
 @router.message(F.text == "Поддержать звёздами")
 async def donate_key(message: Message, state: FSMContext):
@@ -525,7 +528,10 @@ async def check(message: Message, state: FSMContext):
 @router.message(Command("select"), StateFilter("*"))
 async def about_com(message: Message, state: FSMContext):
     await state.clear()
-    await message.answer("🎮 Выбери игру:", reply_markup=game_keyboard())
+    photo = FSInputFile("IMG_20261212_145207.jpg")
+    await message.answer_photo(
+        photo=photo,
+        caption="🎮 Выбери игру:", reply_markup=game_keyboard())
 
 @router.message(Command("help"), StateFilter("*"))
 async def help_com(message: Message, state: FSMContext):
