@@ -397,7 +397,7 @@ async def bot_start_button(message: Message, state: FSMContext):
 @router.message(F.text == "В меню 🧪")
 async def back_to_menu(message: Message, state: FSMContext):
     await state.clear()
-    photo = FSInputFile("IMG_20261212_145207.jpg")
+    photo = FSInputFile("IMG_20261212_145211.jpg")
     await message.answer_photo(
         photo=photo,
         caption="""Wubba lubba dub dub!
