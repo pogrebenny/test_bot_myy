@@ -394,6 +394,18 @@ async def link(callback_query):
 async def bot_start_button(message: Message, state: FSMContext):
     await start_com(message, state)
 
+@router.message(F.text == "В меню 🧪")
+async def back_to_menu(message: Message, state: FSMContext):
+    await state.clear()
+    await message.answer(
+        """Wubba lubba dub dub!
+🧪 Добро пожаловать в казино Рика Санчеза. 
+Тут ты можешь испытать удачу и выиграть подарки Telegram.
+Жми «Играть», если осмелишься!
+Пропиши /help ,что бы увидеть команды""",
+        reply_markup=menu_keyboard()
+    )
+
 @router.message(F.text == "О боте")
 async def about_key(message: Message, state: FSMContext):
     await state.clear()
