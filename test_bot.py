@@ -397,8 +397,10 @@ async def bot_start_button(message: Message, state: FSMContext):
 @router.message(F.text == "В меню 🧪")
 async def back_to_menu(message: Message, state: FSMContext):
     await state.clear()
-    await message.answer(
-        """Wubba lubba dub dub!
+    photo = FSInputFile("IMG_20261212_145207.jpg")
+    await message.answer_photo(
+        photo=photo,
+        caption="""Wubba lubba dub dub!
 🧪 Добро пожаловать в казино Рика Санчеза. 
 Тут ты можешь испытать удачу и выиграть подарки Telegram.
 Жми «Играть», если осмелишься!
