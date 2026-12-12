@@ -468,12 +468,19 @@ async def start_com(message: Message, state: FSMContext):
 
     add_user(user_id, username, referrer_id)
     await state.clear()
-    await message.answer(
-        """Wubba lubba dub dub!
-🧪 Добро пожаловать в казино Рика Санчеза. 
-Тут ты можешь испытать удачу и выиграть подарки Telegram.
-Жми «Играть», если осмелишься!
-Пропиши /help ,что бы увидеть команды""",
+    
+    photo = FSInputFile("IMG_20261212_145207.jpg") 
+    
+    await message.answer_photo(
+        photo=photo,
+        caption=(
+            "🧪 <b>Wubba lubba dub dub!</b>\n\n"
+            "Добро пожаловать в казино Рика Санчеза!\n"
+            "Тут ты можешь испытать удачу и выиграть подарки Telegram.\n"
+            "Жми «Играть», если осмелишься!\n"
+            "Пропиши /help, чтобы увидеть команды"
+        ),
+        parse_mode="HTML",
         reply_markup=menu_keyboard()
     )
 
@@ -639,4 +646,3 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-
