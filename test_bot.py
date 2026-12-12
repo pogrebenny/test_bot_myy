@@ -469,7 +469,7 @@ async def start_com(message: Message, state: FSMContext):
     add_user(user_id, username, referrer_id)
     await state.clear()
     
-    photo = FSInputFile("IMG_20261212_145207.jpg") 
+    photo = FSInputFile("IMG_20261212_145211.jpg") 
     
     await message.answer_photo(
         photo=photo,
